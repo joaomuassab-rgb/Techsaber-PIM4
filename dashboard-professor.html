@@ -29,7 +29,8 @@
         <section class="prof-cabecalho">
             <p class="eyebrow">Painel do professor</p>
             <h1>Lições</h1>
-            <p class="subtitulo">Crie novas atividades e acompanhe o andamento das turmas.</p>
+            <p class="aviso-modo" id="aviso-modo" hidden></p>
+            <p class="subtitulo">Crie atividades nos cursos. Cada atividade vale para todos os alunos cadastrados.</p>
         </section>
 
         <!-- ADICIONAR ATIVIDADE -->
@@ -60,35 +61,13 @@
                     <thead>
                         <tr>
                             <th scope="col">Nome</th>
-                            <th scope="col">Turma</th>
+                            <th scope="col">Curso</th>
                             <th scope="col">Data</th>
                             <th scope="col">Status</th>
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>Banco de Dados</td>
-                            <td>Turma A</td>
-                            <td>15/05/2026</td>
-                            <td><span class="badge badge--active">Ativa</span></td>
-                            <td><button class="btn-action">Acesse</button></td>
-                        </tr>
-                        <tr>
-                            <td>Acessibilidade (Libras)</td>
-                            <td>Turma B</td>
-                            <td>10/05/2026</td>
-                            <td><span class="badge badge--done">Concluída</span></td>
-                            <td><button class="btn-action">Acesse</button></td>
-                        </tr>
-                        <tr>
-                            <td>HTML &amp; CSS Básico</td>
-                            <td>Turma C</td>
-                            <td>05/05/2026</td>
-                            <td><span class="badge badge--active">Ativa</span></td>
-                            <td><button class="btn-action">Acesse</button></td>
-                        </tr>
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
 
@@ -110,14 +89,11 @@
             </div>
 
             <div class="field">
-                <label for="input-turma">Turma</label>
-                <select id="input-turma">
-                    <option value="">Selecione uma turma</option>
-                    <option>Turma A</option>
-                    <option>Turma B</option>
-                    <option>Turma C</option>
+                <label for="input-curso">Curso</label>
+                <select id="input-curso">
+                    <option value="">Selecione o curso</option>
                 </select>
-                <small class="erro-campo" id="erro-turma" hidden>Escolha a turma.</small>
+                <small class="erro-campo" id="erro-curso" hidden>Escolha em qual curso a atividade vai entrar.</small>
             </div>
 
             <div class="field">
@@ -154,9 +130,8 @@
     </dialog>
 
     <!-- Script da página -->
+    <script src="js/api.js"></script>
     <script src="js/dashboard-professor.js"></script>
-
-    <script src="js/assistente.js"></script>
 
 </body>
 </html>

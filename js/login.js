@@ -24,8 +24,9 @@ function voltarPerfil() {
     document.getElementById("login-senha").value = "";
 }
 
-/* simulação de login com usuários fictícios */
-function fazerLogin() {
+/* Login: tenta pela API (banco de dados). Se a API estiver desligada,
+   usa os usuários de demonstração. */
+async function fazerLogin() {
     const email = document.getElementById("login-email").value.trim();
     const senha = document.getElementById("login-senha").value.trim();
     const erro = document.getElementById("msg-erro");
@@ -37,27 +38,50 @@ function fazerLogin() {
 
     /* valida se os campos estão preenchidos */
     if (!email || !senha) {
+        erro.textContent = "Preencha o login e a senha.";
         erro.style.display = "block";
         return;
     }
 
-    /* usuários fictícios para demonstração */
+    /* 1. Login pelo banco de dados */
+    if (window.TechSaberAPI) {
+        try {
+            const u = await TechSaberAPI.chamar("POST", "/api/auth/login",
+                { email, senha, perfil: perfilSelecionado });
+
+            limparProgressoLocal();
+            TechSaberAPI.salvarUsuario({ id: u.id, nome: u.nome, email: u.email, perfil: u.perfil });
+
+            /* traz a trilha do aluno que está no banco */
+            if (u.perfil === "aluno") await TechSaberAPI.sincronizarAluno();
+
+            entrar(u.perfil);
+            return;
+        } catch (e) {
+            if (!e.offline) {
+                erro.textContent = e.message || "Email ou senha incorretos.";
+                erro.style.display = "block";
+                return;
+            }
+            /* API desligada: segue para o modo demonstração */
+        }
+    }
+
+    /* 2. Modo demonstração (sem API) */
     const usuarios = {
-        aluno:     { email: "aluno@techsaber.com",     senha: "aluno123" },
-        professor: { email: "professor@techsaber.com", senha: "prof123"  },
-        admin:     { email: "admin@techsaber.com",     senha: "admin123" }
+        aluno:     { email: "aluno@techsaber.com",     senha: "aluno123", nome: "Aluno Teste" },
+        professor: { email: "professor@techsaber.com", senha: "prof123",  nome: "Professor Teste" },
+        admin:     { email: "admin@techsaber.com",     senha: "admin123", nome: "Administrador" }
     };
 
     const usuario = usuarios[perfilSelecionado];
 
-    /* verifica se email e senha batem */
-    if (email === usuario.email && senha === usuario.senha) {
-        sucesso.style.display = "block";
+    if (usuario && email === usuario.email && senha === usuario.senha) {
+        limparProgressoLocal();
 
-        /* limpa progresso anterior */
-        Object.keys(localStorage)
-            .filter(k => k.startsWith('progresso-') || k.startsWith('concluido-'))
-            .forEach(k => localStorage.removeItem(k));
+        if (window.TechSaberAPI) {
+            TechSaberAPI.salvarUsuario({ id: 0, nome: usuario.nome, email, perfil: perfilSelecionado, demo: true });
+        }
 
         if (perfilSelecionado === "aluno") {
             /* simula aluno com alguns dias de uso */
@@ -73,14 +97,26 @@ function fazerLogin() {
             localStorage.setItem("ultimoCursoNome", "Front End");
         }
 
-        /* redireciona para o dashboard correto após 1 segundo */
-        setTimeout(() => {
-            if (perfilSelecionado === "aluno")     window.location.href = "dashboard-aluno.html";
-            if (perfilSelecionado === "professor") window.location.href = "dashboard-professor.html";
-            if (perfilSelecionado === "admin")     window.location.href = "dashboard-admin.html";
-        }, 1000);
-
+        entrar(perfilSelecionado);
     } else {
+        erro.textContent = "Email ou senha incorretos. Verifique os dados e tente novamente.";
         erro.style.display = "block";
     }
+}
+
+/* limpa o progresso de quem usou o navegador antes */
+function limparProgressoLocal() {
+    Object.keys(localStorage)
+        .filter(k => k.startsWith('progresso-') || k.startsWith('concluido-'))
+        .forEach(k => localStorage.removeItem(k));
+}
+
+/* mostra o sucesso e vai para o painel do perfil */
+function entrar(perfil) {
+    document.getElementById("msg-sucesso").style.display = "block";
+    setTimeout(() => {
+        if (perfil === "aluno")     window.location.href = "dashboard-aluno.html";
+        if (perfil === "professor") window.location.href = "dashboard-professor.html";
+        if (perfil === "admin")     window.location.href = "dashboard-admin.html";
+    }, 1000);
 }

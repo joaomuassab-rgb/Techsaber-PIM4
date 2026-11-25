@@ -85,11 +85,13 @@
     </main>
 
     <script src="js/senha.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-        /* CADASTRO - valida os campos e redireciona para o dashboard do aluno */
-        function criarConta() {
+        /* CADASTRO - valida os campos, grava o aluno no banco (pela API)
+           e redireciona para o dashboard do aluno */
+        async function criarConta() {
             const nome  = document.getElementById("cad-nome").value.trim();
             const email = document.getElementById("cad-email").value.trim();
             const senha = document.getElementById("cad-senha").value.trim();
@@ -114,9 +116,36 @@
                 return;
             }
 
-            /* sucesso e redirecionamento */
-            sucesso.style.display = "block";
+            /* tamanho da senha */
+            if (senha.length < 6) {
+                erro.textContent = "A senha precisa ter pelo menos 6 caracteres.";
+                erro.style.display = "block";
+                return;
+            }
+
             botao.disabled = true;
+
+            /* grava no banco; se a API estiver desligada, segue no modo demonstração */
+            let usuario = { id: 0, nome, email, perfil: "aluno", demo: true };
+            try {
+                const u = await TechSaberAPI.chamar("POST", "/api/alunos/cadastro", { nome, email, senha });
+                usuario = { id: u.id, nome: u.nome, email: u.email, perfil: "aluno" };
+            } catch (e) {
+                if (!e.offline) {
+                    erro.textContent = e.message;
+                    erro.style.display = "block";
+                    botao.disabled = false;
+                    return;
+                }
+            }
+
+            /* conta nova começa a trilha do zero */
+            Object.keys(localStorage)
+                .filter(k => k.startsWith("progresso-") || k.startsWith("concluido-"))
+                .forEach(k => localStorage.removeItem(k));
+            TechSaberAPI.salvarUsuario(usuario);
+
+            sucesso.style.display = "block";
             localStorage.setItem("primeiroAcesso", "true");
             setTimeout(() => {
                 window.location.href = "dashboard-aluno.html";

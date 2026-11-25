@@ -174,3 +174,29 @@ function abrirQuiz() {
         montar();
     }
 })();
+/* SINCRONIZAÇÃO COM O BANCO (aluno)
+   Carrega o js/api.js e acerta a trilha do aluno com o banco de dados.
+   Se a API estiver desligada, nada muda: o site segue no modo demonstração. */
+(function sincronizarComBanco() {
+    function rodar() {
+        if (!window.TechSaberAPI) return;
+        TechSaberAPI.sincronizarAluno().then((mudou) => {
+            const pagina = window.location.pathname.split("/").pop();
+            const telaComTrilha = pagina === "curso.html" || pagina === "dashboard-aluno.html";
+            let jaRecarregou = false;
+            try { jaRecarregou = sessionStorage.getItem("sincronizado") === "1"; } catch (e) { /* ignora */ }
+
+            // recarrega uma vez para mostrar o progresso que veio do banco
+            if (mudou && telaComTrilha && !jaRecarregou) {
+                try { sessionStorage.setItem("sincronizado", "1"); } catch (e) { /* ignora */ }
+                window.location.reload();
+            }
+        });
+    }
+
+    if (window.TechSaberAPI) { rodar(); return; }
+    const script = document.createElement("script");
+    script.src = "js/api.js";
+    script.onload = rodar;
+    document.head.appendChild(script);
+})();

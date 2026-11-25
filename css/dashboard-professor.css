@@ -630,3 +630,17 @@
         transition: none;
     }
 }
+/* ===== Aviso de modo demonstração ===== */
+.pagina-professor .aviso-modo {
+    margin: 0.5rem 0;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+    font-size: 0.9rem;
+}
+
+.pagina-professor .linha-vazia td {
+    text-align: center;
+    opacity: 0.7;
+}

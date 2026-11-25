@@ -1,5 +1,9 @@
 /* dashboard-professor.js
-   Adicionar atividade (com formulário), modo de edição, remover e acessar.
+   Painel do professor, ligado ao banco pela API:
+   - nova atividade: escolhe o CURSO e informa título e descrição (não existe turma);
+   - a atividade vale para todos os alunos cadastrados no curso;
+   - lista as atividades do professor, com modo de edição para remover.
+   Sem a API, funciona em modo demonstração.
    Os avisos e confirmações usam as caixas do próprio site, não as do navegador. */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalAdd     = document.getElementById('modal-add');
     const form         = document.getElementById('form-atividade');
     const inputTitulo  = document.getElementById('input-titulo');
-    const inputTurma   = document.getElementById('input-turma');
+    const inputCurso   = document.getElementById('input-curso');
     const inputDesc    = document.getElementById('input-desc');
     const btnCancelar  = document.getElementById('btn-cancelar-modal');
 
@@ -21,12 +25,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSimConfirm  = document.getElementById('btn-sim-confirmar');
     const btnNaoConfirm  = document.getElementById('btn-nao-confirmar');
 
-    const modalAviso   = document.getElementById('modal-aviso');
-    const avisoTexto   = document.getElementById('aviso-texto');
+    const modalAviso     = document.getElementById('modal-aviso');
+    const avisoTexto     = document.getElementById('aviso-texto');
     const btnFecharAviso = document.getElementById('btn-fechar-aviso');
 
+    /* ---------- DADOS DE DEMONSTRAÇÃO (usados só sem a API) ---------- */
+    const CURSOS_DEMO = [
+        { id_curso: 1, chave: 'Front-End',               titulo: 'Front-End' },
+        { id_curso: 2, chave: 'Back-End',                titulo: 'Back-End' },
+        { id_curso: 3, chave: 'Banco-de-Dados',          titulo: 'Banco de Dados' },
+        { id_curso: 4, chave: 'Engenharia-de-Software',  titulo: 'Engenharia de Software' },
+        { id_curso: 5, chave: 'Soft-Skills',             titulo: 'Soft Skills' },
+        { id_curso: 6, chave: 'Acessibilidade-Libras',   titulo: 'Acessibilidade (Libras)' },
+        { id_curso: 7, chave: 'Inteligencia-Artificial', titulo: 'Inteligência Artificial' }
+    ];
+    const ATIVIDADES_DEMO = [
+        { id_conteudo: 1, titulo: 'Lista de exercícios de SQL', curso: 'Banco de Dados',          data_criacao: '2026-05-15' },
+        { id_conteudo: 2, titulo: 'Sinais básicos de Libras',   curso: 'Acessibilidade (Libras)', data_criacao: '2026-05-10' },
+        { id_conteudo: 3, titulo: 'HTML & CSS Básico',          curso: 'Front-End',               data_criacao: '2026-05-05' }
+    ];
+
+    const usuario = window.TechSaberAPI ? TechSaberAPI.usuario() : null;
+    const idProfessor = usuario && usuario.perfil === 'professor' && !usuario.demo ? usuario.id : null;
+    let modoDemo = !idProfessor;
+    let cursos = [];
     let modoEdicao = false;
     let acaoPendente = null;
+    let proximoIdDemo = 100;
+
+    if (usuario && usuario.nome) {
+        const saudacao = document.querySelector('.saudacao strong');
+        if (saudacao) saudacao.textContent = usuario.nome;
+    }
 
     /* ---------- CAIXAS DO SITE ---------- */
 
@@ -54,6 +84,53 @@ document.addEventListener('DOMContentLoaded', () => {
         modalConfirmar.close();
     });
 
+    function avisarModoDemo() {
+        modoDemo = true;
+        const aviso = document.getElementById('aviso-modo');
+        aviso.textContent = 'Modo demonstração: entre pelo login com a API ligada para salvar as atividades no banco.';
+        aviso.hidden = false;
+    }
+
+    /* ---------- CARREGAR CURSOS E ATIVIDADES ---------- */
+
+    async function carregar() {
+        let atividades = ATIVIDADES_DEMO;
+        cursos = CURSOS_DEMO;
+
+        if (!modoDemo) {
+            try {
+                cursos = await TechSaberAPI.chamar('GET', '/api/cursos');
+                atividades = await TechSaberAPI.chamar('GET', `/api/professores/${idProfessor}/atividades`);
+            } catch (e) {
+                cursos = CURSOS_DEMO;
+                atividades = ATIVIDADES_DEMO;
+                avisarModoDemo();
+            }
+        } else {
+            avisarModoDemo();
+        }
+
+        cursos.forEach(c => {
+            const opcao = document.createElement('option');
+            opcao.value = c.id_curso;
+            opcao.textContent = c.titulo;
+            inputCurso.appendChild(opcao);
+        });
+
+        tabela.innerHTML = '';
+        atividades.forEach(a => tabela.appendChild(criarLinha(a.id_conteudo, a.titulo, a.curso, formatarData(a.data_criacao))));
+        if (atividades.length === 0) mostrarVazio();
+    }
+
+    function formatarData(valor) {
+        const data = new Date(valor);
+        return isNaN(data) ? '' : data.toLocaleDateString('pt-BR');
+    }
+
+    function mostrarVazio() {
+        tabela.innerHTML = '<tr class="linha-vazia"><td colspan="5">Nenhuma atividade criada ainda.</td></tr>';
+    }
+
     /* ---------- MODAL DE ADICIONAR ---------- */
 
     btnAbrir.addEventListener('click', () => modalAdd.showModal());
@@ -74,59 +151,73 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(idErro).hidden = false;
     }
 
-    /* Publicar: valida os campos e cria a linha no topo da tabela */
-    form.addEventListener('submit', (evento) => {
+    /* Publicar: valida, grava no banco e cria a linha no topo da tabela */
+    form.addEventListener('submit', async (evento) => {
         evento.preventDefault();
         limparErros();
 
-        const titulo = inputTitulo.value.trim();
-        const turma  = inputTurma.value;
-        const desc   = inputDesc.value.trim();
-        let valido   = true;
+        const titulo  = inputTitulo.value.trim();
+        const idCurso = parseInt(inputCurso.value, 10);
+        const desc    = inputDesc.value.trim();
+        let valido    = true;
 
         if (!titulo) {
             marcarErro(inputTitulo, 'erro-titulo');
             valido = false;
         }
 
-        if (!turma) {
-            marcarErro(inputTurma, 'erro-turma');
+        if (!idCurso) {
+            marcarErro(inputCurso, 'erro-curso');
             valido = false;
         }
 
         if (!valido) return;
 
-        const hoje = new Date().toLocaleDateString('pt-BR');
-        const linha = criarLinha(titulo, turma, hoje, 'Ativa');
+        const curso = cursos.find(c => c.id_curso === idCurso);
+        let idNovo = proximoIdDemo++;
 
-        tabela.prepend(linha);
+        if (!modoDemo) {
+            try {
+                const resposta = await TechSaberAPI.chamar('POST', `/api/professores/${idProfessor}/atividades`,
+                    { idCurso, titulo, descricao: desc });
+                idNovo = resposta.id;
+            } catch (e) {
+                mostrarAviso(e.message);
+                return;
+            }
+        }
+
+        const vazia = tabela.querySelector('.linha-vazia');
+        if (vazia) vazia.remove();
+
+        tabela.prepend(criarLinha(idNovo, titulo, curso ? curso.titulo : '', new Date().toLocaleDateString('pt-BR')));
         atualizarBotoesEdicao();
 
         form.reset();
         limparErros();
         modalAdd.close();
 
-        mostrarAviso(`A atividade "${titulo}" foi publicada para a ${turma}.`);
-        if (desc) console.info('Descrição da atividade:', desc);
+        mostrarAviso(`A atividade "${titulo}" foi publicada no curso ${curso ? curso.titulo : ''} para todos os alunos.`);
     });
 
     /* Cria uma linha da tabela com as células e os botões */
-    function criarLinha(nome, turmaTexto, data, statusTexto) {
+    function criarLinha(id, nome, cursoTexto, data) {
         const linha = document.createElement('tr');
+        linha.dataset.id = id;
 
         const tdNome = document.createElement('td');
         tdNome.textContent = nome;
 
-        const tdTurma = document.createElement('td');
-        tdTurma.textContent = turmaTexto;
+        const tdCurso = document.createElement('td');
+        tdCurso.textContent = cursoTexto;
 
         const tdData = document.createElement('td');
         tdData.textContent = data;
 
         const tdStatus = document.createElement('td');
         const badge = document.createElement('span');
-        badge.className = statusTexto === 'Ativa' ? 'badge badge--active' : 'badge badge--done';
-        badge.textContent = statusTexto;
+        badge.className = 'badge badge--active';
+        badge.textContent = 'Ativa';
         tdStatus.appendChild(badge);
 
         const tdAcoes = document.createElement('td');
@@ -135,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAcesse.textContent = 'Acesse';
         tdAcoes.appendChild(btnAcesse);
 
-        linha.append(tdNome, tdTurma, tdData, tdStatus, tdAcoes);
+        linha.append(tdNome, tdCurso, tdData, tdStatus, tdAcoes);
         return linha;
     }
 
@@ -144,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function atualizarBotoesEdicao() {
         tabela.querySelectorAll('tr').forEach(linha => {
             const acoes = linha.cells[4];
+            if (!acoes) return;
             const existente = acoes.querySelector('.btn-remover');
 
             if (modoEdicao && !existente) {
@@ -171,10 +263,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnRemover) {
             const linha = btnRemover.closest('tr');
             const nome  = linha.cells[0].textContent;
-            pedirConfirmacao(
-                `Remover "${nome}"? Essa ação não pode ser desfeita.`,
-                () => linha.remove()
-            );
+            pedirConfirmacao(`Remover a atividade "${nome}"?`, async () => {
+                if (!modoDemo) {
+                    try {
+                        await TechSaberAPI.chamar('DELETE', `/api/professores/${idProfessor}/atividades/${linha.dataset.id}`);
+                    } catch (e) {
+                        mostrarAviso(e.message);
+                        return;
+                    }
+                }
+                linha.remove();
+                if (!tabela.querySelector('tr')) mostrarVazio();
+            });
             return;
         }
 
@@ -185,4 +285,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    carregar();
 });

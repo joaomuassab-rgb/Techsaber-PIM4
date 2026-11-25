@@ -711,3 +711,40 @@
         transition: none;
     }
 }
+/* ===== Ajustes: desempenho por aluno, ativar/desativar, avisos ===== */
+.pagina-admin .barras {
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.pagina-admin .btn-acao--ativar {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.pagina-admin .btn-acao--ativar:hover {
+    background: rgba(16, 185, 129, 0.22);
+}
+
+.pagina-admin .aviso-tabela {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.pagina-admin .aviso-modo {
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+    font-size: 0.9rem;
+}
+
+.pagina-admin .erro-form {
+    margin: 0 0 0.75rem;
+    color: #b91c1c;
+    font-size: 0.9rem;
+}

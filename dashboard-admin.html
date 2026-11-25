@@ -7,6 +7,7 @@
     <title>TechSaber+ | Painel do Administrador</title>
 
     <link rel="stylesheet" href="css/dashboard-admin.css">
+    <link rel="stylesheet" href="css/senha.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 
@@ -38,6 +39,7 @@
             <header class="admin-cabecalho">
                 <p class="eyebrow">Painel do administrador</p>
                 <h1 id="titulo-visao-geral">Visão geral</h1>
+                <p class="aviso-modo" id="aviso-modo" hidden></p>
             </header>
 
             <div class="stats-grid">
@@ -51,7 +53,7 @@
                         </svg>
                     </span>
                     <span class="stat-card__rotulo">Alunos</span>
-                    <strong class="stat-card__valor">45</strong>
+                    <strong class="stat-card__valor" id="total-alunos">0</strong>
                 </article>
 
                 <article class="stat-card">
@@ -62,49 +64,24 @@
                         </svg>
                     </span>
                     <span class="stat-card__rotulo">Professores</span>
-                    <strong class="stat-card__valor">12</strong>
+                    <strong class="stat-card__valor" id="total-professores">0</strong>
                 </article>
             </div>
 
+            <!-- Desempenho e frequência de CADA ALUNO cadastrado (não existe turma) -->
             <section class="graficos" aria-labelledby="titulo-graficos">
-                <h2 id="titulo-graficos" class="secao-titulo">Desempenho por turma</h2>
+                <h2 id="titulo-graficos" class="secao-titulo">Desempenho por aluno</h2>
 
                 <div class="graficos-grid">
 
                     <article class="grafico-card">
-                        <h3 class="grafico-card__titulo">Frequência geral</h3>
-                        <ul class="barras">
-                            <li>
-                                <div class="barra-rotulo"><span>Turma A</span><output>82%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--azul" data-valor="82"></span></div>
-                            </li>
-                            <li>
-                                <div class="barra-rotulo"><span>Turma B</span><output>67%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--azul" data-valor="67"></span></div>
-                            </li>
-                            <li>
-                                <div class="barra-rotulo"><span>Turma C</span><output>74%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--azul" data-valor="74"></span></div>
-                            </li>
-                        </ul>
+                        <h3 class="grafico-card__titulo">Frequência geral (últimos 30 dias)</h3>
+                        <ul class="barras" id="lista-frequencia"></ul>
                     </article>
 
                     <article class="grafico-card">
-                        <h3 class="grafico-card__titulo">Desempenho geral</h3>
-                        <ul class="barras">
-                            <li>
-                                <div class="barra-rotulo"><span>Turma A</span><output>90%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--rosa" data-valor="90"></span></div>
-                            </li>
-                            <li>
-                                <div class="barra-rotulo"><span>Turma B</span><output>55%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--rosa" data-valor="55"></span></div>
-                            </li>
-                            <li>
-                                <div class="barra-rotulo"><span>Turma C</span><output>78%</output></div>
-                                <div class="barra"><span class="barra__preench barra__preench--rosa" data-valor="78"></span></div>
-                            </li>
-                        </ul>
+                        <h3 class="grafico-card__titulo">Desempenho geral (etapas concluídas)</h3>
+                        <ul class="barras" id="lista-desempenho"></ul>
                     </article>
 
                 </div>
@@ -113,7 +90,7 @@
         </section>
 
 
-        <!-- ABA 2: PROFESSORES -->
+        <!-- ABA 2: PROFESSORES (só o administrador cadastra) -->
         <section id="aba-professores" class="aba-painel" aria-labelledby="titulo-professores">
 
             <header class="cabecalho-tabela">
@@ -121,12 +98,12 @@
                     <p class="eyebrow">Gerenciar</p>
                     <h1 id="titulo-professores">Professores</h1>
                 </div>
-                <button class="btn-primario btn-adicionar" data-tipo="professor">
+                <button class="btn-primario btn-adicionar" id="btn-adicionar-professor">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    Adicionar
+                    Cadastrar professor
                 </button>
             </header>
 
@@ -135,74 +112,19 @@
                     <thead>
                         <tr>
                             <th scope="col">Nome</th>
-                            <th scope="col">Disciplina</th>
+                            <th scope="col">E-mail</th>
                             <th scope="col">Status</th>
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>Ana Lima</td>
-                            <td>Engenharia de Software</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Carlos Mendes</td>
-                            <td>Banco de Dados</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Fernanda Costa</td>
-                            <td>Acessibilidade</td>
-                            <td><span class="status status--inativo">Inativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Ricardo Souza</td>
-                            <td>Soft Skills</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Juliana Rocha</td>
-                            <td>Front-end</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Paulo Neves</td>
-                            <td>Back-end</td>
-                            <td><span class="status status--inativo">Inativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody id="tabela-professores" data-perfil="professor"></tbody>
                 </table>
             </div>
 
         </section>
 
 
-        <!-- ABA 3: ALUNOS -->
+        <!-- ABA 3: ALUNOS (eles mesmos se cadastram pelo site) -->
         <section id="aba-alunos" class="aba-painel" aria-labelledby="titulo-alunos">
 
             <header class="cabecalho-tabela">
@@ -210,13 +132,7 @@
                     <p class="eyebrow">Gerenciar</p>
                     <h1 id="titulo-alunos">Alunos</h1>
                 </div>
-                <button class="btn-primario btn-adicionar" data-tipo="aluno">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                        <line x1="12" y1="5" x2="12" y2="19"/>
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                    Adicionar
-                </button>
+                <p class="aviso-tabela">Os alunos se cadastram sozinhos pela página de cadastro.</p>
             </header>
 
             <div class="tabela-wrap" role="region" aria-label="Lista de alunos" tabindex="0">
@@ -224,74 +140,12 @@
                     <thead>
                         <tr>
                             <th scope="col">Nome</th>
-                            <th scope="col">Curso</th>
-                            <th scope="col">Módulo</th>
+                            <th scope="col">E-mail</th>
                             <th scope="col">Status</th>
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>Bruno Alves</td>
-                            <td>Eng. de Software</td>
-                            <td>Módulo 03</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Camila Torres</td>
-                            <td>Front-end</td>
-                            <td>Módulo 01</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Diego Martins</td>
-                            <td>Banco de Dados</td>
-                            <td>Módulo 02</td>
-                            <td><span class="status status--inativo">Inativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Eloá Ferreira</td>
-                            <td>Acessibilidade (Libras)</td>
-                            <td>Módulo 04</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Felipe Castro</td>
-                            <td>Back-end</td>
-                            <td>Módulo 01</td>
-                            <td><span class="status status--ativo">Ativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Gabriela Carvalho</td>
-                            <td>Soft Skills</td>
-                            <td>Módulo 02</td>
-                            <td><span class="status status--inativo">Inativo</span></td>
-                            <td class="acoes">
-                                <button class="btn-acao btn-acao--editar">Editar</button>
-                                <button class="btn-acao btn-acao--remover">Remover</button>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody id="tabela-alunos" data-perfil="aluno"></tbody>
                 </table>
             </div>
 
@@ -300,7 +154,7 @@
     </main>
 
 
-    <!-- MODAL: EDITAR USUÁRIO -->
+    <!-- MODAL: EDITAR USUÁRIO (o perfil não muda: aluno é aluno, professor é professor) -->
     <dialog id="modal-editar" class="modal" aria-labelledby="modal-editar-titulo">
         <h2 id="modal-editar-titulo" class="modal__titulo">Editar usuário</h2>
 
@@ -311,16 +165,12 @@
             </div>
 
             <div class="campo">
-                <label for="edit-perfil">Perfil</label>
-                <select id="edit-perfil">
-                    <option value="aluno">Aluno</option>
-                    <option value="professor">Professor</option>
-                    <option value="administrador">Administrador</option>
-                </select>
+                <label for="edit-email">E-mail</label>
+                <input id="edit-email" type="email" required>
             </div>
 
             <div class="campo">
-                <label for="edit-status">Status</label>
+                <label for="edit-status">Acesso</label>
                 <select id="edit-status">
                     <option value="ativo">Ativo</option>
                     <option value="inativo">Inativo</option>
@@ -334,7 +184,39 @@
         </form>
     </dialog>
 
+
+    <!-- MODAL: CADASTRAR PROFESSOR -->
+    <dialog id="modal-professor" class="modal" aria-labelledby="modal-professor-titulo">
+        <h2 id="modal-professor-titulo" class="modal__titulo">Cadastrar professor</h2>
+
+        <form id="form-professor" method="dialog" novalidate>
+            <div class="campo">
+                <label for="prof-nome">Nome</label>
+                <input id="prof-nome" type="text" autocomplete="off">
+            </div>
+
+            <div class="campo">
+                <label for="prof-email">E-mail</label>
+                <input id="prof-email" type="email" autocomplete="off">
+            </div>
+
+            <div class="campo">
+                <label for="prof-senha">Senha inicial</label>
+                <input id="prof-senha" type="password" autocomplete="new-password">
+            </div>
+
+            <p class="erro-form" id="erro-professor" hidden></p>
+
+            <footer class="modal__acoes">
+                <button type="button" class="btn-fantasma" id="btn-cancelar-professor">Cancelar</button>
+                <button type="submit" class="btn-primario">Cadastrar</button>
+            </footer>
+        </form>
+    </dialog>
+
     <script src="js/modal.js"></script>
+    <script src="js/senha.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/dashboard-admin.js"></script>
 
 </body>
