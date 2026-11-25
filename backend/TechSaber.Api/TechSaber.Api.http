@@ -1,6 +1,73 @@
-@TechSaber.Api_HostAddress = http://localhost:5133
+@api = http://localhost:5133
 
-GET {{TechSaber.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Status da API e do banco
+GET {{api}}/api/status
 
-###
+### Login do admin
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@techsaber.com", "senha": "admin123", "perfil": "admin" }
+
+### Login do aluno
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "aluno@techsaber.com", "senha": "aluno123", "perfil": "aluno" }
+
+### Aluno se cadastra
+POST {{api}}/api/alunos/cadastro
+Content-Type: application/json
+
+{ "nome": "Maria Teste", "email": "maria@teste.com", "senha": "123456" }
+
+### Admin cadastra professor
+POST {{api}}/api/admin/professores
+Content-Type: application/json
+
+{ "nome": "Ana Lima", "email": "ana@techsaber.com", "senha": "prof123" }
+
+### Lista professores
+GET {{api}}/api/admin/usuarios/professor
+
+### Lista alunos
+GET {{api}}/api/admin/usuarios/aluno
+
+### Desativa o aluno 1 (os dados continuam no banco)
+PATCH {{api}}/api/admin/usuarios/aluno/1/status
+Content-Type: application/json
+
+{ "status": "inativo" }
+
+### Reativa o aluno 1
+PATCH {{api}}/api/admin/usuarios/aluno/1/status
+Content-Type: application/json
+
+{ "status": "ativo" }
+
+### Desempenho por aluno
+GET {{api}}/api/admin/desempenho
+
+### Cursos
+GET {{api}}/api/cursos
+
+### Professor 1 cria atividade no curso 1
+POST {{api}}/api/professores/1/atividades
+Content-Type: application/json
+
+{ "idCurso": 1, "titulo": "Lista de exercícios de HTML", "descricao": "Praticar tags semânticas" }
+
+### Atividades do professor 1
+GET {{api}}/api/professores/1/atividades
+
+### Aluno 1 conclui a etapa 3 (quiz) do Front-End
+POST {{api}}/api/alunos/1/etapas
+Content-Type: application/json
+
+{ "curso": "Front-End", "ordem": 3, "pontos": 100, "nota": 8 }
+
+### Progresso do aluno 1
+GET {{api}}/api/alunos/1/progresso
+
+### Trilha do Front-End com histórico
+GET {{api}}/api/alunos/1/trilha/Front-End
