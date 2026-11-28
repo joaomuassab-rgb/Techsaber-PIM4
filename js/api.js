@@ -6,9 +6,17 @@
 (function () {
     if (window.TechSaberAPI) return;
 
-    /* Endereço da API. Para trocar sem mexer no código:
-       localStorage.setItem("apiUrl", "http://outro-endereco") */
-    let BASE = "http://localhost:5133";
+    /* Endereço da API:
+       - site aberto no notebook (Live Server): usa a API local;
+       - site aberto pelo link do GitHub (celular, outro computador): usa o túnel do ngrok,
+         que aponta para a API rodando no notebook. */
+    const API_LOCAL   = "http://localhost:5133";
+    const API_PUBLICA = "https://bridged-ice-acts.ngrok-free.dev";
+
+    const noNotebook = ["localhost", "127.0.0.1", ""].includes(window.location.hostname)
+        || window.location.protocol === "file:";
+
+    let BASE = noNotebook ? API_LOCAL : API_PUBLICA;
     try { BASE = localStorage.getItem("apiUrl") || BASE; } catch (e) { /* sem storage */ }
 
     /* Chama a API. Se ela não responder, o erro vem com offline = true */
@@ -17,7 +25,9 @@
         try {
             resposta = await fetch(BASE + caminho, {
                 method: metodo,
-                headers: corpo ? { "Content-Type": "application/json" } : {},
+                headers: corpo
+                    ? { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" }
+                    : { "ngrok-skip-browser-warning": "1" },  // evita a página de aviso do ngrok
                 body: corpo ? JSON.stringify(corpo) : undefined,
                 signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined
             });
